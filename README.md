@@ -1,4 +1,4 @@
-# 📚 Sistema de Biblioteca — Oracle SQL e PL/SQL
+# Sistema de Biblioteca — Oracle SQL e PL/SQL
 
 Projeto de banco de dados desenvolvido para estudo e demonstração de conhecimentos em **Oracle SQL e PL/SQL**, simulando o gerenciamento de uma biblioteca.
 
@@ -6,7 +6,7 @@ O projeto utiliza tabelas relacionais, chaves primárias e estrangeiras, views, 
 
 ---
 
-## 🛠️ Tecnologias utilizadas
+## Tecnologias utilizadas
 
 - Oracle Database
 - Oracle SQL
@@ -17,7 +17,7 @@ O projeto utiliza tabelas relacionais, chaves primárias e estrangeiras, views, 
 
 ---
 
-## 📂 Estrutura do projeto
+##  Estrutura do projeto
 
 ```text
 biblioteca-oracle-plsql/
