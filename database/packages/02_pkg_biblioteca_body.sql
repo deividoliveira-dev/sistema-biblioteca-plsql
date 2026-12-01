@@ -35,6 +35,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
                ' - quantidade disponivel: ' ||
                v_quantidade;
 
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'Livro não encontrado.';
+
     END buscar_livro;
 
 
@@ -49,6 +53,8 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
         p_quantidade_disponivel NUMBER
     )
     IS
+        e_autor_inexistente EXCEPTION;
+        PRAGMA EXCEPTION_INIT(e_autor_inexistente, -2291);
     BEGIN
 
         INSERT INTO livros
@@ -69,6 +75,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
                 p_categoria,
                 p_quantidade_disponivel
             );
+
+    EXCEPTION
+        WHEN e_autor_inexistente THEN
+            RAISE_APPLICATION_ERROR(-20002, 'Autor não encontrado para o livro.');
 
     END inserir_livro;
 
@@ -103,6 +113,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
         SET nacionalidade = p_nacionalidade
         WHERE autor_id = p_autor_id;
 
+        IF SQL%ROWCOUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20003, 'Autor não encontrado.');
+        END IF;
+
     END atualizar_nacionalidade;
 
 
@@ -134,6 +148,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
                 p_telefone,
                 p_endereco
             );
+
+    EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+            RAISE_APPLICATION_ERROR(-20004, 'Já existe usuário com esse CPF ou e-mail.');
 
     END inserir_usuario;
 
@@ -182,6 +200,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
             '. Quantidade atualizada com sucesso!'
         );
 
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20005, 'Livro não encontrado.');
+
     END atualizar_quantidade;
 
 
@@ -221,6 +243,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
             ' | Telefone: ' || v_telefone ||
             ' | Endereço: ' || v_endereco;
 
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'Usuário não encontrado.';
+
     END buscar_usuario;
 
 
@@ -230,6 +256,8 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
         p_livro_id NUMBER
     )
     IS
+        e_livro_com_emprestimos EXCEPTION;
+        PRAGMA EXCEPTION_INIT(e_livro_com_emprestimos, -2292);
     BEGIN
 
         DELETE FROM livros
@@ -248,6 +276,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
             );
 
         END IF;
+
+    EXCEPTION
+        WHEN e_livro_com_emprestimos THEN
+            RAISE_APPLICATION_ERROR(-20006, 'Livro possui empréstimos e não pode ser excluído.');
 
     END excluir_livro;
 
@@ -269,6 +301,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
 
         RETURN v_editora;
 
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'Livro não encontrado.';
+
     END editora_livro;
 
 
@@ -285,6 +321,10 @@ CREATE OR REPLACE NONEDITIONABLE PACKAGE BODY pkg_biblioteca AS
             status = 'devolvido',
             data_devolucao_real = SYSDATE
         WHERE emprestimo_id = p_emprestimo_id;
+
+        IF SQL%ROWCOUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20007, 'Empréstimo não encontrado.');
+        END IF;
 
     END devolver_emprestimo;
 
